@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Hand Math Game 🖐️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d0f1a;
+            --panel: #13172a;
+            --border: #2a2f52;
+            --accent: #f5c842;
+            --green: #2ecc71;
+            --red: #e74c3c;
+            --blue: #4a9eff;
+            --text: #e8eaf6;
+            --muted: #6b7399;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 40px;
+            background-image:
+                radial-gradient(ellipse at 20% 10%, rgba(74, 158, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(245, 200, 66, 0.06) 0%, transparent 50%);
+        }
+
+        header {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .logo span { color: var(--accent); }
+
+        .score-bar {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .score-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 18px;
+            text-align: center;
+            min-width: 90px;
+        }
+        .score-box .label { font-size: 0.7rem; color: var(--muted); font-weight: 300; letter-spacing: 1px; text-transform: uppercase; }
+        .score-box .value { font-family: 'Space Mono', monospace; font-size: 1.4rem; color: var(--accent); }
+
+        .main {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .video-wrap {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            background: #000;
+            aspect-ratio: 4/3;
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 1rem;
+        }
+        .video-placeholder .icon { font-size: 3rem; }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 0.7rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-bottom: 12px;
+        }
+
+        .question-display {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.2rem;
+            color: var(--accent);
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .instructions {
+            font-size: 0.85rem;
+            color: var(--muted);
+            line-height: 1.7;
+            font-weight: 300;
+        }
+        .instructions strong { color: var(--text); font-weight: 600; }
+
+        .result-display {
+            min-height: 52px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 12px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+        }
+        .result-display.correct {
+            background: rgba(46, 204, 113, 0.12);
+            border-color: var(--green);
+            color: var(--green);
+        }
+        .result-display.wrong {
+            background: rgba(231, 76, 60, 0.12);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            letter-spacing: 0.3px;
+        }
+        button:active { transform: scale(0.97); }
+
+        .btn-start {
+            background: var(--green);
+            color: #fff;
+        }
+        .btn-start:hover { background: #27ae60; }
+
+        .btn-stop {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+        .btn-stop:hover { border-color: var(--red); color: var(--red); }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+        .btn-reset:hover { border-color: var(--accent); color: var(--accent); }
+
+        .fingers-hint {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .finger-dot {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            padding: 6px 2px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .finger-dot.active {
+            background: rgba(245, 200, 66, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        footer {
+            margin-top: 32px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 300;
+        }
+
+        @media (max-width: 700px) {
+            .main { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🖐️ Hand <span>Math</span> Game</div>
+    <div class="score-bar">
+        <div class="score-box">
+            <div class="label">คะแนน</div>
+            <div class="value" id="scoreVal">0</div>
+        </div>
+        <div class="score-box">
+            <div class="label">ทั้งหมด</div>
+            <div class="value" id="totalVal">0</div>
+        </div>
+    </div>
+</header>
+
+<div class="main">
+    <div class="video-wrap">
+        <img id="videoFeed" alt="camera feed" style="display:none;">
+        <div class="video-placeholder" id="placeholder">
+            <div class="icon">📷</div>
+            <div>กดปุ่ม "เริ่มกล้อง" เพื่อเริ่มเกม</div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="card">
+            <div class="card-title">โจทย์ปัจจุบัน</div>
+            <div class="question-display" id="questionText">? + ? = ?</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">ผลลัพธ์</div>
+            <div class="result-display" id="resultBox">รอคำตอบ...</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">เวลาที่เหลือ</div>
+            <div style="margin-bottom: 8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <span id="timerText" style="font-family:'Space Mono',monospace; font-size:1.8rem; color:var(--accent);">10.0s</span>
+                    <span style="font-size:0.8rem; color:var(--muted);">ชูนิ้วตอนหมดเวลา</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); border-radius:6px; height:10px; overflow:hidden;">
+                    <div id="timerBar" style="height:100%; width:100%; background:var(--green); border-radius:6px; transition:width 0.5s linear, background 0.5s;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">คำตอบที่ชูอยู่ (0–10)</div>
+            <div class="fingers-hint" id="fingersHint">
+                <!-- filled by JS -->
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">วิธีเล่น</div>
+            <div class="instructions">
+                <h2 style="color: #e74c3c;">***คำแนะนำ***</h2>
+                <h3 style="color:#e8eaf6">ให้ใช้หลังมือในการเล่น</h3>
+                1. กดเริ่มกล้อง<br>
+                2. อ่านโจทย์บวก/ลบจากภาพ<br>
+                3. <strong>ชูนิ้วให้พร้อม</strong> ก่อนหมดเวลา<br>
+                4. ระบบจับค่านิ้ว<strong>ตอนหมด 10 วินาที</strong><br>
+                5. โจทย์ใหม่จะขึ้นอัตโนมัติ
+                
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-start" onclick="startCamera()">▶ เริ่มกล้อง</button>
+            <button class="btn-reset" onclick="resetScore()">↺ รีเซ็ตคะแนน</button>
+            <button class="btn-stop" onclick="stopCamera()">■ หยุดกล้อง</button>
+        </div>
+    </div>
+</div>
+
+<footer>ชูนิ้ว 0–10 นิ้วเพื่อตอบโจทย์ | คำตอบอยู่ในช่วง 0–10 เสมอ</footer>
+
+<script>
+    // Build finger hint dots 0-10
+    const hintEl = document.getElementById('fingersHint');
+    for (let i = 0; i <= 10; i++) {
+        const d = document.createElement('div');
+        d.className = 'finger-dot';
+        d.id = 'dot-' + i;
+        d.textContent = i;
+        hintEl.appendChild(d);
+    }
+
+    let polling = null;
+    let lastResult = '';
+
+    function startCamera() {
+        document.getElementById('videoFeed').src = '/video';
+        document.getElementById('videoFeed').style.display = 'block';
+        document.getElementById('placeholder').style.display = 'none';
+        if (!polling) polling = setInterval(fetchState, 300);
+    }
+
+    function stopCamera() {
+        fetch('/stop');
+        document.getElementById('videoFeed').src = '';
+        document.getElementById('videoFeed').style.display = 'none';
+        document.getElementById('placeholder').style.display = 'flex';
+        clearInterval(polling);
+        polling = null;
+    }
+
+    function resetScore() {
+        fetch('/reset_score').then(() => fetchState());
+    }
+
+    function fetchState() {
+        fetch('/state')
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('scoreVal').textContent = d.score;
+                document.getElementById('totalVal').textContent = d.total;
+                document.getElementById('questionText').textContent = d.question;
+
+                // countdown timer
+                const rem = d.remaining;
+                const pct = (rem / 10) * 100;
+                const bar = document.getElementById('timerBar');
+                const timerText = document.getElementById('timerText');
+                timerText.textContent = rem.toFixed(1) + 's';
+                bar.style.width = pct + '%';
+                if (rem > 5) {
+                    bar.style.background = 'var(--green)';
+                    timerText.style.color = 'var(--green)';
+                } else if (rem > 2) {
+                    bar.style.background = 'var(--blue)';
+                    timerText.style.color = 'var(--blue)';
+                } else {
+                    bar.style.background = 'var(--red)';
+                    timerText.style.color = 'var(--red)';
+                }
+                if (rem === 0) {
+                    timerText.textContent = d.remaining === 0 && d.result ? '—' : '0.0s';
+                }
+
+                const resultBox = document.getElementById('resultBox');
+                if (d.result !== lastResult) {
+                    lastResult = d.result;
+                    resultBox.textContent = d.result || 'รอคำตอบ...';
+                    resultBox.className = 'result-display';
+                    if (d.result.includes('CORRECT')) resultBox.classList.add('correct');
+                    else if (d.result.includes('WRONG') || d.result.includes('TIMEOUT')) resultBox.classList.add('wrong');
+                }
+            })
+            .catch(() => {});
+    }
+</script>
+
+</body>
+</html>
